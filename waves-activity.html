@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Waves Activity - CS11.1 Physical Science</title>
+<style>
+:root{--bg1:#7b0d1e;--bg2:#10243f;--accent:#ff4d5e;--text:#f4f8ff;--card:rgba(12,22,40,.74);--muted:#b8c6dc;--line:rgba(255,255,255,.2);--field:rgba(255,255,255,.1);--good:#2e9e5b;--bad:#d64545}
+*{box-sizing:border-box}
+html{color-scheme:dark}
+body{margin:0;min-height:100vh;font-family:"Inter","Segoe UI","SF Pro Display","Helvetica Neue",Arial,sans-serif;color:var(--text);background:linear-gradient(160deg,var(--bg1),var(--bg2)) fixed;-webkit-font-smoothing:antialiased;letter-spacing:.1px}
+body.light{--text:#14233a;--card:rgba(255,255,255,.84);--muted:#52627a;--line:rgba(20,35,58,.16);--field:rgba(20,35,58,.06)}
+body.light{color-scheme:light}
+#bg{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+#deco{position:fixed;right:16px;bottom:8px;font-size:64px;opacity:.92;pointer-events:none;z-index:1;filter:drop-shadow(0 4px 8px rgba(0,0,0,.35))}
+#deco.spin{animation:spin 5s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#fly{position:fixed;top:78px;left:-220px;font-size:46px;pointer-events:none;z-index:1;white-space:nowrap;animation:fly 24s linear infinite;display:none}
+@keyframes fly{to{left:112vw}}
+.wrap{position:relative;z-index:2;max-width:1000px;margin:0 auto;padding:14px 14px 90px}
+header.top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;justify-content:space-between;padding:6px 2px 14px}
+.back{color:var(--text);text-decoration:none;font-weight:600;padding:8px 14px;border:1px solid var(--line);border-radius:999px;background:var(--field);font-size:14px}
+.title h1{margin:0;font-size:26px;font-weight:800;letter-spacing:-.4px}
+.title p{margin:2px 0 0;color:var(--muted);font-size:13px}
+.tools{display:flex;gap:8px;align-items:center}
+select,input[type=text],input[type=number]{font:inherit;color:var(--text);background:var(--field);border:1px solid var(--line);border-radius:12px;padding:11px 12px;min-height:44px}
+select option{color:#14233a;background:#fff}
+input:focus,select:focus,button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+button{font:inherit;cursor:pointer;border-radius:14px;border:1px solid var(--line);color:var(--text);background:var(--field);padding:11px 18px;min-height:44px;font-weight:600;touch-action:manipulation}
+button.primary{background:linear-gradient(135deg,var(--accent),#ff9a3c);color:#fff;border:0;box-shadow:0 6px 18px rgba(0,0,0,.28)}
+button.primary:hover{filter:brightness(1.08)}
+button.big{font-size:18px;padding:16px 26px}
+button:disabled{opacity:.5;cursor:not-allowed}
+.card{background:var(--card);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:26px;padding:24px;box-shadow:0 16px 50px rgba(0,0,0,.28)}
+.card h2{margin:0 0 8px;font-size:24px;letter-spacing:-.3px}
+.muted{color:var(--muted)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:760px){.grid{grid-template-columns:1fr}.title h1{font-size:21px}}
+label.f{display:block;font-weight:600;font-size:14px;margin:12px 0 6px}
+label.f input,label.f select{width:100%}
+.selfie{width:200px;height:200px;border-radius:50%;margin:6px auto 12px;overflow:hidden;border:4px solid var(--accent);background:var(--field);display:grid;place-items:center;font-size:70px}
+.selfie video,.selfie img{width:100%;height:100%;object-fit:cover}
+#cam{transform:scaleX(-1)}
+.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.progress{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.pill{padding:8px 14px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:14px;backdrop-filter:blur(8px)}
+.pill.done{border-color:var(--good);color:var(--text);box-shadow:inset 0 0 0 1px var(--good)}
+.pill.now{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.pill.tot{margin-left:auto;font-weight:700}
+.qhead{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.chip{background:var(--field);border:1px solid var(--line);padding:6px 12px;border-radius:999px;font-size:13px;font-weight:600}
+.chip.alt{background:var(--accent);color:#fff;border:0}
+.qtext{font-size:21px;line-height:1.35;margin:8px 0 14px}
+canvas.fig{width:100%;height:auto;border-radius:16px;border:1px solid var(--line);background:#fbfdff;touch-action:none;display:block;margin-bottom:14px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:640px){.opts{grid-template-columns:1fr}}
+.opt{display:flex;gap:12px;align-items:center;text-align:left;min-height:58px;font-size:17px}
+.opt b{display:grid;place-items:center;width:32px;height:32px;border-radius:10px;background:var(--accent);color:#fff;flex:none}
+.opt.sel{border-color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent)}
+.opt.good{background:var(--good);color:#fff;border-color:var(--good)}
+.opt.bad{background:var(--bad);color:#fff;border-color:var(--bad)}
+.numlab{display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-weight:600;font-size:18px}
+.numlab input{width:190px;font-size:20px}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.fb{margin-top:14px;padding:0;font-size:17px;line-height:1.45}
+.fb.show{padding:14px 16px;border-radius:14px;background:var(--field);border:1px solid var(--line)}
+.simctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;align-items:center;margin-bottom:12px;font-size:14px}
+.simctl input[type=range]{width:100%;accent-color:var(--accent)}
+.simctl output{font-weight:700;font-size:16px}
+.note{font-size:13px;color:var(--muted);margin:6px 0 0}
+.bigscore{font-size:56px;font-weight:800;letter-spacing:-1px}
+.center{text-align:center}
+.sumcv{width:100%;max-width:640px;height:auto;display:block;margin:12px auto;border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#111c2e;color:#fff;padding:12px 18px;border-radius:14px;z-index:20;box-shadow:0 8px 24px rgba(0,0,0,.4);max-width:90vw}
+.sr{position:absolute;left:-9999px}
+.badges{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+<div id="deco"></div>
+<div id="fly">🎅🛷🦌</div>
+
+<div class="wrap">
+  <header class="top">
+    <a class="back" id="backLink" href="index.html">&larr; Main Page</a>
+    <div class="title"><h1>🌊 Waves Activity</h1><p>CS11.1 Physical Science &middot; Worksheet 4.8 &amp; 4.8.1 &middot; Life Academy International</p></div>
+    <div class="tools">
+      <label class="sr" for="themeSel">Theme</label>
+      <select id="themeSel" aria-label="Theme"></select>
+      <button id="btnSound" title="Sound on/off" aria-label="Sound on or off">🔊</button>
+      <button id="btnFx" title="Background animation on/off" aria-label="Animation on or off">✨</button>
+    </div>
+  </header>
+
+  <div id="progress" class="progress" hidden></div>
+
+  <!-- START -->
+  <section id="sStart" class="card">
+    <h2>Welcome, wave watcher! 🎄</h2>
+    <p class="muted">Four parts, 5 points each (20 points). Pass with 15 or more. Finish every part with no mistakes to earn the <b>MASTER</b> badge. Use a keyboard, mouse, pen or touch screen. Tip: press <b>A-D</b> or <b>1-4</b> to choose, <b>Enter</b> to submit.</p>
+    <div class="grid">
+      <div>
+        <label class="f" for="inName">Your name</label>
+        <input type="text" id="inName" maxlength="40" autocomplete="name" placeholder="Type your full name">
+        <label class="f" for="inGrade">Grade</label>
+        <select id="inGrade"><option>10</option><option>11</option><option>12</option></select>
+        <label class="f" for="inSection">Section</label>
+        <select id="inSection"><option>Kings</option><option>Ezra</option><option>Chronicles</option><option>Daniel</option><option>Ezekiel</option></select>
+      </div>
+      <div class="center">
+        <label class="f" style="text-align:center">Selfie for your summary</label>
+        <div class="selfie"><video id="cam" playsinline muted hidden></video><img id="selfieImg" alt="Your selfie" hidden><span id="selfiePh">🙂</span></div>
+        <div class="row">
+          <button id="btnCam">📷 Open camera</button>
+          <button id="btnSnap" class="primary" hidden>📸 Take photo</button>
+          <label class="f" style="margin:0"><span class="sr">Upload photo</span><input type="file" id="selfieFile" accept="image/*" capture="user" style="display:none"><button type="button" id="btnUp">🖼️ Upload / phone camera</button></label>
+        </div>
+        <p class="note">The selfie stays on your device and only appears in your summary.</p>
+      </div>
+    </div>
+    <div class="actions" style="justify-content:center;margin-top:22px">
+      <button id="btnStart" class="primary big">▶ Start Activity</button>
+      <button id="btnContinue" hidden>⏩ Continue saved progress on this device</button>
+      <button id="btnLoad">📂 Load saved file</button>
+      <input type="file" id="loadFile" accept=".json,application/json" style="display:none">
+    </div>
+  </section>
+
+  <!-- QUIZ -->
+  <section id="sQuiz" class="card" hidden></section>
+
+  <!-- PART DONE -->
+  <section id="sDone" class="card center" hidden></section>
+
+  <!-- SUMMARY -->
+  <section id="sSummary" class="card center" hidden>
+    <h2>🎉 Summary of Completion</h2>
+    <p class="muted">Download the picture below and upload it where your teacher asked.</p>
+    <canvas id="sumCv" class="sumcv" aria-label="Summary of completion"></canvas>
+    <div class="actions" style="justify-content:center">
+      <button id="btnDl" class="primary big">Click Here to Download the Summary</button>
+    </div>
+    <div class="actions" style="justify-content:center">
+      <button id="btnSave2">💾 Save progress file</button>
+      <button id="btnNew">🔄 Start a new attempt</button>
+    </div>
+  </section>
+</div>
+
+<script>
+(()=>{
+'use strict';
+/* ====== CONFIG ====== */
+const LANDING_URL='index.html';           // change to the landing page address
+const FONT='"Inter","Segoe UI","SF Pro Display","Helvetica Neue",Arial,sans-serif';
+const PART_NAMES=['Parts of a Wave','Wave Simulator','Sound & Wave Types','Wavelength Calculations'];
+const BADGE_COL=['#e53935','#1e88e5','#2e9e5b','#8e24aa'];
+const PASS=15;
+
+const THEMES={
+ santa:{label:'🎅 Santa Claus & Rudolf',bg:['#7b0d1e','#10243f'],dark:1,deco:'🦌'},
+ snowman:{label:'⛄ Snowman',bg:['#bfe3ff','#f2faff'],dark:0,deco:'⛄'},
+ chimney:{label:'🏠 Christmas Chimney & Northern Aurora',bg:['#041225','#0d3b4f'],dark:1,deco:'🏠'},
+ rainy:{label:'🌧️ Rainy Season',bg:['#6a8197','#2c3e50'],dark:1,deco:'☔'},
+ typhoon:{label:'🌀 Typhoon Weather',bg:['#1b2230','#3b4558'],dark:1,deco:'🌀'},
+ dry:{label:'🏜️ Dry Season',bg:['#f7c873','#e8913a'],dark:0,deco:'🌵'},
+ sun:{label:'🌞 Wonderful Morning Sun',bg:['#ffeaa7','#8fd3ff'],dark:0,deco:'☀️'}
+};
+const ACCENT={santa:'#ff4d5e',snowman:'#1e88e5',chimney:'#22c79a',rainy:'#2a9fd6',typhoon:'#f0a500',dry:'#c0392b',sun:'#f08a00'};
+
+/* ====== HELPERS ====== */
+const $=s=>document.querySelector(s);
+const rnd=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+const r2=v=>Math.round((v+Number.EPSILON)*100)/100;
+const fmt=v=>String(r2(v));
+const safe=s=>(s||'student').replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'_')||'student';
+function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),3200)}
+function rr(x,a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()}
+function fit(x,t,maxW,size,weight){let s=size;do{x.font=weight+' '+s+'px '+FONT;s-=1}while(x.measureText(t).width>maxW&&s>10)}
+
+/* ====== STATE ====== */
+let theme=(()=>{const q=new URLSearchParams(location.search).get('theme');if(q&&THEMES[q])return q;try{const t=localStorage.getItem('wavesTheme');if(t&&THEMES[t])return t}catch(e){}return 'santa'})();
+const fresh=()=>({name:'',grade:'10',section:'Kings',selfie:'',theme:theme,parts:[0,1,2,3].map(()=>({done:false,score:0})),logged:false,attempt:0});
+let S=fresh();
+let cur=null;
+const total=()=>S.parts.reduce((a,p)=>a+(p.done?p.score:0),0);
+
+/* ====== AUDIO ====== */
+let AC=null,soundOn=true;
+function ac(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();return AC}
+function tone(f,d,type,vol,delay){const a=ac();if(!a||!soundOn)return;const t=a.currentTime+(delay||0);const o=a.createOscillator(),g=a.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol||.12,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d+.03)}
+const sfx={click:()=>tone(660,.07,'triangle',.07),ok:()=>{tone(784,.14,'sine',.14);tone(1175,.22,'sine',.14,.1)},bad:()=>{tone(220,.25,'sawtooth',.07);tone(165,.32,'sawtooth',.07,.12)},win:()=>[523,659,784,1047,1319].forEach((f,i)=>tone(f,.28,'triangle',.13,i*.12))};
+document.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('button,select,a'))sfx.click()},true);
+function speak(t){if(!soundOn||!('speechSynthesis' in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.rate=.95;speechSynthesis.speak(u)}
+$('#btnSound').onclick=()=>{soundOn=!soundOn;$('#btnSound').textContent=soundOn?'🔊':'🔇';if(!soundOn&&'speechSynthesis' in window)speechSynthesis.cancel()};
+
+/* ====== BACKGROUND EFFECTS ====== */
+const bg=$('#bg'),bx=bg.getContext('2d');let BW=0,BH=0,P=[],tt=0,flash=0;
+let fxOn=!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+function resize(){BW=bg.width=innerWidth;BH=bg.height=innerHeight;initFx()}
+const SNOW={santa:1,snowman:1,chimney:1};
+function mk(init){
+ if(theme==='rainy'||theme==='typhoon'){const t=theme==='typhoon';return{x:Math.random()*(BW+400)-100,y:init?Math.random()*BH:-30,l:rnd(10,22)*(t?1.4:1),v:rnd(14,24)*(t?1.5:1)}}
+ if(theme==='dry')return{x:init?Math.random()*BW:-10,y:Math.random()*BH,r:Math.random()*2+.6,v:Math.random()*2+1,ph:Math.random()*6};
+ return{x:Math.random()*BW,y:init?Math.random()*BH:-10,r:Math.random()*3+1,v:Math.random()*1.2+.5,ph:Math.random()*6.3};
+}
+function initFx(){P=[];const n={santa:130,snowman:150,chimney:110,rainy:200,typhoon:380,dry:70,sun:0}[theme]||0;for(let i=0;i<n;i++)P.push(mk(true))}
+function loop(){
+ tt+=.016;bx.clearRect(0,0,BW,BH);
+ if(fxOn){
+  if(theme==='chimney'){
+   bx.globalCompositeOperation='lighter';
+   const cols=['61,255,176','160,120,255','80,200,255'];
+   for(let b=0;b<3;b++){const base=BH*.12+b*38;bx.beginPath();bx.moveTo(0,base);
+    for(let x=0;x<=BW;x+=24)bx.lineTo(x,base+Math.sin(x/170+tt*.6+b*1.7)*42+Math.sin(x/70+tt)*9);
+    for(let x=BW;x>=0;x-=24)bx.lineTo(x,base+170+Math.sin(x/140+tt*.5+b)*30);
+    bx.closePath();const g=bx.createLinearGradient(0,base,0,base+190);g.addColorStop(0,'rgba('+cols[b]+',.38)');g.addColorStop(1,'rgba('+cols[b]+',0)');bx.fillStyle=g;bx.fill()}
+   bx.globalCompositeOperation='source-over';
+  }
+  if(SNOW[theme]){bx.fillStyle='rgba(255,255,255,.85)';for(const p of P){p.y+=p.v;p.x+=Math.sin(tt+p.ph)*.5;if(p.y>BH+5){p.y=-8;p.x=Math.random()*BW}bx.beginPath();bx.arc(p.x,p.y,p.r,0,6.3);bx.fill()}}
+  else if(theme==='rainy'||theme==='typhoon'){
+   const t=theme==='typhoon',w=t?.55:.12;bx.strokeStyle=t?'rgba(210,230,255,.6)':'rgba(200,225,255,.5)';bx.lineWidth=t?1.6:1.2;bx.beginPath();
+   for(const p of P){bx.moveTo(p.x,p.y);bx.lineTo(p.x-p.l*w*2,p.y-p.l);p.y+=p.v;p.x+=p.v*w;if(p.y>BH+20){p.y=-30;p.x=Math.random()*(BW+400)-100}}
+   bx.stroke();
+   if(t){if(Math.random()<.004)flash=1;if(flash>0){bx.fillStyle='rgba(255,255,255,'+(flash*.45)+')';bx.fillRect(0,0,BW,BH);flash-=.07}}
+  }else if(theme==='dry'){
+   const g=bx.createRadialGradient(BW*.9,0,10,BW*.9,0,BH*.9);g.addColorStop(0,'rgba(255,240,170,.75)');g.addColorStop(1,'rgba(255,200,90,0)');bx.fillStyle=g;bx.fillRect(0,0,BW,BH);
+   bx.fillStyle='rgba(120,80,40,.35)';for(const p of P){p.x+=p.v;p.y+=Math.sin(tt+p.ph)*.4;if(p.x>BW+10){p.x=-10;p.y=Math.random()*BH}bx.beginPath();bx.arc(p.x,p.y,p.r,0,6.3);bx.fill()}
+   bx.strokeStyle='rgba(255,255,255,.18)';bx.lineWidth=2;for(let k=0;k<4;k++){bx.beginPath();for(let x=0;x<=BW;x+=16){const y=BH-90-k*26+Math.sin(x/60+tt*2+k)*5;x?bx.lineTo(x,y):bx.moveTo(x,y)}bx.stroke()}
+  }else if(theme==='sun'){
+   const g=bx.createRadialGradient(BW*.88,BH*.06,10,BW*.88,BH*.06,BH*.7);g.addColorStop(0,'rgba(255,245,180,.95)');g.addColorStop(1,'rgba(255,230,120,0)');bx.fillStyle=g;bx.fillRect(0,0,BW,BH);
+   bx.save();bx.translate(BW*.88,BH*.06);bx.rotate(tt*.08);const R=Math.max(BW,BH)*1.2;
+   for(let i=0;i<14;i++){bx.rotate(Math.PI*2/14);bx.beginPath();bx.moveTo(0,0);bx.lineTo(-34,-R);bx.lineTo(34,-R);bx.fillStyle='rgba(255,255,255,.2)';bx.fill()}
+   bx.restore();
+  }
+ }
+ requestAnimationFrame(loop);
+}
+$('#btnFx').onclick=()=>{fxOn=!fxOn;toast(fxOn?'Animations on':'Animations off')};
+
+/* ====== THEME ====== */
+const sel=$('#themeSel');
+Object.keys(THEMES).forEach(k=>{const o=document.createElement('option');o.value=k;o.textContent=THEMES[k].label;sel.appendChild(o)});
+function applyTheme(k){
+ if(!THEMES[k])k='santa';theme=k;S.theme=k;const T=THEMES[k],r=document.documentElement.style;
+ r.setProperty('--bg1',T.bg[0]);r.setProperty('--bg2',T.bg[1]);r.setProperty('--accent',ACCENT[k]);
+ document.body.classList.toggle('light',!T.dark);
+ const d=$('#deco');d.textContent=T.deco;d.classList.toggle('spin',k==='typhoon');
+ $('#fly').style.display=k==='santa'?'block':'none';
+ sel.value=k;initFx();try{localStorage.setItem('wavesTheme',k)}catch(e){}
+}
+sel.onchange=()=>applyTheme(sel.value);
+
+/* ====== SELFIE ====== */
+let stream=null;
+const cam=$('#cam'),selfieImg=$('#selfieImg'),ph=$('#selfiePh');
+function setSelfie(url){S.selfie=url;selfieImg.src=url;selfieImg.hidden=false;cam.hidden=true;ph.hidden=true;$('#btnSnap').hidden=true;$('#btnCam').hidden=false;$('#btnCam').textContent='🔁 Retake'}
+function stopCam(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}}
+$('#btnCam').onclick=async()=>{
+ try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:false});cam.srcObject=stream;cam.hidden=false;selfieImg.hidden=true;ph.hidden=true;$('#btnSnap').hidden=false;$('#btnCam').hidden=true;await cam.play()}
+ catch(e){toast('Camera not available. Use "Upload / phone camera" instead.')}
+};
+$('#btnSnap').onclick=()=>{
+ const vw=cam.videoWidth,vh=cam.videoHeight;if(!vw){toast('Camera is not ready yet.');return}
+ const s=Math.min(vw,vh),c=document.createElement('canvas');c.width=c.height=360;const x=c.getContext('2d');
+ x.translate(360,0);x.scale(-1,1);x.drawImage(cam,(vw-s)/2,(vh-s)/2,s,s,0,0,360,360);
+ setSelfie(c.toDataURL('image/jpeg',.85));stopCam();sfx.ok();
+};
+$('#btnUp').onclick=()=>$('#selfieFile').click();
+$('#selfieFile').onchange=e=>{
+ const f=e.target.files[0];if(!f)return;const fr=new FileReader();
+ fr.onload=()=>{const im=new Image();im.onload=()=>{const s=Math.min(im.width,im.height),c=document.createElement('canvas');c.width=c.height=360;c.getContext('2d').drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,360,360);stopCam();setSelfie(c.toDataURL('image/jpeg',.85))};im.src=fr.result};
+ fr.readAsDataURL(f);
+};
+
+/* ====== SAVE / LOAD ====== */
+const LS='wavesProgress';
+function saveLocal(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
+function saveFile(){
+ saveLocal();
+ const blob=new Blob([JSON.stringify({app:'waves-activity',v:1,savedAt:new Date().toISOString(),state:S})],{type:'application/json'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='WavesProgress_'+safe(S.name)+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+ toast('Progress saved. Keep that file to continue later.');
+}
+function restore(st){
+ S=Object.assign(fresh(),st);if(!Array.isArray(S.parts)||S.parts.length!==4)S.parts=fresh().parts;
+ applyTheme(S.theme);$('#inName').value=S.name;$('#inGrade').value=S.grade;$('#inSection').value=S.section;if(S.selfie)setSelfie(S.selfie);
+ resume();
+}
+function resume(){
+ if(S.parts.every(p=>p.done)){showSummary();return}
+ const p=S.parts.findIndex(p=>!p.done);toast('Welcome back, '+S.name+'! Continuing with Part '+(p+1));startPart(p);
+}
+$('#btnLoad').onclick=()=>$('#loadFile').click();
+$('#loadFile').onchange=e=>{
+ const f=e.target.files[0];if(!f)return;const fr=new FileReader();
+ fr.onload=()=>{try{const d=JSON.parse(fr.result);if(d.app!=='waves-activity'||!d.state)throw 0;restore(d.state)}catch(err){toast('That file is not a saved Waves progress file.')}};
+ fr.readAsText(f);e.target.value='';
+};
+$('#btnContinue').onclick=()=>{try{restore(JSON.parse(localStorage.getItem(LS)))}catch(e){toast('No saved progress found.')}};
+try{const s=JSON.parse(localStorage.getItem(LS)||'null');if(s&&s.parts&&s.parts.some(p=>p.done)&&!s.parts.every(p=>p.done)){$('#btnContinue').hidden=false;$('#btnContinue').textContent='⏩ Continue as '+s.name+' (Part '+(s.parts.findIndex(p=>!p.done)+1)+')'}}catch(e){}
+
+/* ====== SCREENS / PROGRESS ====== */
+function showScreen(id){['sStart','sQuiz','sDone','sSummary'].forEach(x=>$('#'+x).hidden=x!==id);$('#progress').hidden=id==='sStart';updateProgress();window.scrollTo({top:0,behavior:'smooth'})}
+function updateProgress(){
+ const inQ=!$('#sQuiz').hidden;
+ $('#progress').innerHTML=S.parts.map((p,i)=>'<div class="pill '+(p.done?'done':(inQ&&cur&&cur.part===i?'now':''))+'"><b>Part '+(i+1)+'</b> '+(p.done?p.score+'/5 ✔':'')+'</div>').join('')+'<div class="pill tot">Total '+total()+' / 20</div>';
+}
+
+/* ====== QUESTION BUILDERS ====== */
+function mc(text,correct,wrongs,explain,fig){const opts=shuffle([correct].concat(wrongs));return{kind:'mc',text,opts,ans:opts.indexOf(correct),explain,fig}}
+const pick5=list=>shuffle(list).slice(0,5).map(f=>f());
+
+/* Part 1 */
+function ptQ(type){
+ const letters=shuffle('PQRSTU'.split('')),types=['crest','rest','trough','rest','crest','trough'];
+ const same=[],other=[];types.forEach((t,i)=>(t===type?same:other).push(i));
+ const ci=same[rnd(0,same.length-1)],wrong=shuffle(other).slice(0,3);
+ const txt={crest:'Which labeled point is a CREST (the highest point of the wave)?',trough:'Which labeled point is a TROUGH (the lowest point of the wave)?',rest:'Which labeled point is at the REST (equilibrium) position, where the displacement is zero?'}[type];
+ const ex={crest:'A crest is the highest point above the rest position.',trough:'A trough is the lowest point below the rest position.',rest:'The rest position is the middle line. The medium sits there when there is no wave.'}[type];
+ return mc(txt,'Point '+letters[ci],wrong.map(i=>'Point '+letters[i]),ex,{t:'wavepts',letters,types});
+}
+const P1=[
+ ()=>ptQ('crest'),()=>ptQ('trough'),()=>ptQ('rest'),
+ ()=>mc('What do we call the distance between two successive crests of a wave?','Wavelength',['Amplitude','Frequency','Trough'],'Crest to crest (or trough to trough) is one full wavelength, measured in meters.'),
+ ()=>mc('What do we call the maximum displacement of a wave from its rest position?','Amplitude',['Wavelength','Frequency','Period'],'Amplitude is the height of a crest (or depth of a trough) measured from the rest position.'),
+ ()=>mc('The number of wavelengths that pass a point in a given time is the...','Frequency',['Wavelength','Amplitude','Crest'],'Frequency counts waves per second and is measured in hertz (Hz).'),
+ ()=>mc('This is the highest peak of a wave.','Crest',['Trough','Wavelength','Amplitude'],'The highest peak is the crest. In a sound wave it matches the compression.'),
+ ()=>mc('This is the lowest part of a wave. In sound it shows the rarefaction.','Trough',['Crest','Wavelength','Amplitude'],'The lowest part is the trough.'),
+ ()=>{const c=Math.random()<.5?'P':'Q';return mc('In this longitudinal wave, which point is a COMPRESSION (particles tightly packed)?','Point '+c,['Point '+(c==='P'?'Q':'P')],'A compression is where the particles are squeezed close together.',{t:'long',comp:c})},
+ ()=>{const c=Math.random()<.5?'P':'Q';return mc('In this longitudinal wave, which point is a RAREFACTION (particles spread apart)?','Point '+(c==='P'?'Q':'P'),['Point '+c],'A rarefaction is where the particles are spread far apart.',{t:'long',comp:c})},
+ ()=>mc('Which unit is used to measure wavelength?','meter (m)',['hertz (Hz)','decibel (dB)','second (s)'],'Wavelength is a length, so we use meters.')
+];
+/* Part 2 simulator */
+function genP2(){
+ return shuffle(['count','lam','half','freq','ct']).map(t=>{
+  const n=rnd(2,5),L=rnd(8,40)/2,T=[2,4,5,8,10][rnd(0,4)],sim={n,L,t:T};
+  const base={kind:'num',sim};
+  if(t==='count')return Object.assign(base,{text:'Use the simulator. How many complete wavelengths (cycles) are in the wave train?',ans:n,unit:'wavelengths',explain:'Count the crests (or the troughs). Each crest-to-crest section is one wavelength. There are '+n+'.'});
+  if(t==='lam')return Object.assign(base,{text:'The wave train is '+L+' m long. What is the wavelength? (wavelength = length ÷ number of wavelengths)',ans:L/n,unit:'m',explain:'Count '+n+' wavelengths, so '+L+' ÷ '+n+' = '+fmt(L/n)+' m.'});
+  if(t==='half')return Object.assign(base,{text:'The wave train is '+L+' m long. What is the distance from one crest to the next trough?',ans:L/(2*n),unit:'m',explain:'Crest to trough is half a wavelength. '+L+' ÷ '+n+' ÷ 2 = '+fmt(L/(2*n))+' m.'});
+  if(t==='freq')return Object.assign(base,{text:'The whole wave train passes a fixed point in '+T+' seconds. What is the frequency in hertz (waves per second)?',ans:n/T,unit:'Hz',explain:'Frequency = number of waves ÷ time = '+n+' ÷ '+T+' = '+fmt(n/T)+' Hz.'});
+  return Object.assign(base,{text:'How many crests AND troughs are there altogether in the wave train?',ans:2*n,unit:'crests + troughs',explain:'There are '+n+' crests and '+n+' troughs, so '+(2*n)+' altogether.'});
+ });
+}
+/* Part 3 */
+const MECH='Mechanical wave',EM='Electromagnetic wave';
+const typeQ=(t,a,ex)=>()=>mc(t,a,[a===MECH?EM:MECH],ex);
+const pairQ=(v,ask)=>()=>{
+ const hi=Math.random()<.5?'A':'B',lo=hi==='A'?'B':'A',want=ask==='hi'?hi:lo;
+ const txt={freq:{hi:'Which wave has a HIGHER pitch?',lo:'Which wave has a LOWER pitch?'},amp:{hi:'Which wave has a LOUDER sound?',lo:'Which wave has a SOFTER sound?'}}[v][ask];
+ const ex=v==='freq'?'Pitch depends on frequency. More waves per second means a higher pitch.':'Loudness depends on amplitude. A bigger amplitude means a louder sound.';
+ return mc(txt,'Wave '+want,['Wave '+(want==='A'?'B':'A')],ex,{t:'pair',v,hi});
+};
+const P3=[
+ ()=>{const a=Math.random()<.5?'A':'B';return mc('Which of these waves is a TRANSVERSE wave?','Wave '+a,['Wave '+(a==='A'?'B':'A')],'In a transverse wave the particles move up and down, perpendicular to the direction the wave travels.',{t:'twotypes',trans:a})},
+ ()=>{const a=Math.random()<.5?'A':'B';return mc('Which of these waves is a LONGITUDINAL wave?','Wave '+(a==='A'?'B':'A'),['Wave '+a],'A longitudinal wave has compressions and rarefactions. Its particles move back and forth along the direction of travel.',{t:'twotypes',trans:a})},
+ ()=>mc('In a longitudinal wave, the particles of the medium vibrate...','parallel to the direction the wave travels',['perpendicular to the direction the wave travels','in circles around the source','only when there is a vacuum'],'Longitudinal means the vibration is along (parallel to) the direction of travel.'),
+ typeQ('An ocean wave is an example of what type of wave?',MECH,'Ocean waves need a medium (water) to travel.'),
+ typeQ('Which type of wave can travel through a vacuum?',EM,'Electromagnetic waves do not need a medium. Light reaches us through space.'),
+ typeQ('Sound is an example of what kind of wave?',MECH,'Sound needs matter such as air, water or solids to travel.'),
+ typeQ('Light is an example of what kind of wave?',EM,'Light is an electromagnetic wave and can cross empty space.'),
+ typeQ('A vibrating guitar string is an example of what kind of wave?',MECH,'The string is a material medium, so this is a mechanical wave.'),
+ typeQ('Bluetooth and Wi-Fi signals are examples of what kind of wave?',EM,'They are radio waves, a kind of electromagnetic wave.'),
+ pairQ('freq','hi'),pairQ('freq','lo'),pairQ('amp','hi'),pairQ('amp','lo'),
+ ()=>mc('Which of these is the unit for the loudness of sound?','Decibel (dB)',['Mole','Candela','Ohm'],'Loudness is measured in decibels (dB).'),
+ ()=>mc('This is a sound wave that is reflected back to the source.','Echo',['Amplitude','Loudness','Ultrasound'],'A reflected sound that returns to the listener is an echo.'),
+ ()=>mc('In which of these materials does sound travel the FASTEST?','Ice',['Water','Water vapor','Juice'],'Sound is fastest in solids, slower in liquids and slowest in gases.'),
+ ()=>mc('In which of these materials does sound travel the SLOWEST?','Water vapor',['Ice','Water','Juice'],'Water vapor is a gas. Its particles are far apart, so sound moves slowest.'),
+ ()=>mc('Which of these frequencies can a human NOT hear?','100000 Hz',['100 Hz','1000 Hz','10000 Hz'],'Humans hear about 20 Hz to 20 000 Hz. 100 000 Hz is ultrasound.'),
+ ()=>mc('Waves can be used to transfer energy.','True',['False'],'Waves carry energy from place to place without carrying matter along.'),
+ ()=>mc('Which of these loudness levels can a human NOT endure?','150 dB',['110 dB','50 dB','10 dB'],'Sounds around 150 dB can rupture the eardrum. 10 dB and 50 dB are quiet.')
+];
+/* Part 4 */
+const T4=[
+ x=>({t:'The wavelength from Crest A to Crest C is '+x+' m. What is the wavelength from Trough B to Trough D?',a:x,e:'Crest to crest and trough to trough are both one full wavelength: '+x+' m.'}),
+ x=>({t:'From Node 0 to Node 1 is '+x+' m. What is the wavelength of 1 cycle?',a:2*x,e:'Node to the next node is half a cycle, so 1 cycle = 2 × '+x+' = '+fmt(2*x)+' m.'}),
+ x=>({t:'Node 1 to Node 3 is 1 cycle, which equals 1 wavelength. If 1 wavelength is '+x+' m, what is the wavelength from Node 2 to Node 4?',a:x,e:'Node 2 to Node 4 is also one full cycle: '+x+' m.'}),
+ x=>({t:'From Node 0 to Node 4 is '+x+' m. What is the wavelength from Node 2 to Node 4?',a:x/2,e:'Node 0 to 4 is 2 cycles. One cycle = '+x+' ÷ 2 = '+fmt(x/2)+' m.'}),
+ x=>({t:'From Node 0 to Node 4 is '+x+' m. What is the wavelength from Crest A to Crest C?',a:x/2,e:'Node 0 to 4 is 2 cycles, so one wavelength = '+x+' ÷ 2 = '+fmt(x/2)+' m.'}),
+ x=>({t:'From Node 0 to Node 1 is '+x+' m. What is the distance from Node 0 to Node 3?',a:3*x,e:'Each node-to-node step is '+x+' m. Three steps = '+fmt(3*x)+' m.'}),
+ x=>({t:'If 1 wavelength is '+x+' m, what is the distance from Node 0 to Node 3?',a:1.5*x,e:'Node 0 to 3 is 1.5 cycles: 1.5 × '+x+' = '+fmt(1.5*x)+' m.'}),
+ x=>({t:'From Crest A to Trough B is '+x+' m. What is the wavelength of 1 cycle?',a:2*x,e:'Crest to trough is half a wavelength, so 1 cycle = 2 × '+x+' = '+fmt(2*x)+' m.'})
+];
+const genP4=()=>shuffle(T4).slice(0,5).map(f=>{const x=rnd(8,48)/4,o=f(x);return{kind:'num',text:o.t,ans:o.a,unit:'m',explain:o.e,fig:{t:'nodes'}}});
+const GEN=[()=>pick5(P1),genP2,()=>pick5(P3),genP4];
+
+/* ====== FIGURES ====== */
+function sinePath(x,left,w,midY,amp,cycles){x.beginPath();for(let i=0;i<=320;i++){const u=i/320,px=left+u*w,py=midY-amp*Math.sin(2*Math.PI*cycles*u);i?x.lineTo(px,py):x.moveTo(px,py)}}
+function dot(x,px,py,lab,col,dy){x.fillStyle=col;x.beginPath();x.arc(px,py,7,0,6.3);x.fill();x.fillStyle='#14233a';x.font='700 20px '+FONT;x.textAlign='center';x.fillText(lab,px,py+dy);x.textAlign='left'}
+function axisLine(x,l,r,y){x.strokeStyle='#8a99b0';x.lineWidth=1.5;x.setLineDash([7,6]);x.beginPath();x.moveTo(l,y);x.lineTo(r,y);x.stroke();x.setLineDash([])}
+function longPanel(x,left,w,y0,y1,cycles){const N=96,wl=w/cycles,a=wl/(2*Math.PI)*.75;x.strokeStyle='rgba(30,90,170,.85)';x.lineWidth=2;x.beginPath();for(let i=0;i<=N;i++){const u=i/N*w,px=left+u+a*Math.sin(2*Math.PI*u/wl);x.moveTo(px,y0);x.lineTo(px,y1)}x.stroke()}
+function drawFig(c,f){
+ const x=c.getContext('2d'),W=c.width,H=c.height;x.clearRect(0,0,W,H);x.fillStyle='#fbfdff';x.fillRect(0,0,W,H);
+ if(f.t==='wavepts'){
+  const L=70,w=W-2*L,cyc=2,lam=w/cyc,mid=H/2,A=80;axisLine(x,L-20,W-L+20,mid);
+  sinePath(x,L,w,mid,A,cyc);x.strokeStyle='#1e6fd9';x.lineWidth=4;x.stroke();
+  const fr=[.25,.5,.75,1,1.25,1.75],col={crest:'#ffcf5c',rest:'#bfe3b0',trough:'#9fd0ff'};
+  fr.forEach((q,i)=>{const px=L+q*lam,t=f.types[i],py=t==='crest'?mid-A:(t==='trough'?mid+A:mid);dot(x,px,py,f.letters[i],col[t],t==='crest'?-16:(t==='trough'?34:-16))});
+  x.fillStyle='#52627a';x.font='15px '+FONT;x.fillText('rest position',W-L-40,mid+22);
+ }else if(f.t==='pair'){
+  const L=90,w=W-L-40;['A','B'].forEach((k,i)=>{
+   const y0=i*H/2,mid=y0+H/4,big=k===f.hi;let amp=36,cyc=4;
+   if(f.v==='freq'){cyc=big?8:3}else{amp=big?46:14}
+   axisLine(x,L-10,W-30,mid);sinePath(x,L,w,mid,amp,cyc);x.strokeStyle=i?'#c2185b':'#1e6fd9';x.lineWidth=3.5;x.stroke();
+   x.fillStyle='#14233a';x.font='800 34px '+FONT;x.fillText(k,28,mid+12);
+  });
+  x.fillStyle='#52627a';x.font='14px '+FONT;x.fillText(f.v==='freq'?'time →':'time →',W-90,H-8);
+ }else if(f.t==='long'){
+  const L=60,cyc=3,w=W-2*L,wl=w/cyc,y0=40,y1=H-80;longPanel(x,L,w,y0,y1,cyc);
+  const pc=L+1.5*wl,pr=L+2*wl,posP=f.comp==='P'?pc:pr,posQ=f.comp==='P'?pr:pc;
+  [['P',posP],['Q',posQ]].forEach(([k,px])=>{x.fillStyle='#e53935';x.beginPath();x.moveTo(px,y1+8);x.lineTo(px-9,y1+24);x.lineTo(px+9,y1+24);x.fill();x.fillStyle='#14233a';x.font='800 24px '+FONT;x.textAlign='center';x.fillText(k,px,y1+52);x.textAlign='left'});
+  x.fillStyle='#52627a';x.font='15px '+FONT;x.fillText('direction of wave →',W-210,26);
+ }else if(f.t==='twotypes'){
+  const L=90,w=W-L-40;['A','B'].forEach((k,i)=>{const y0=i*H/2,mid=y0+H/4;
+   x.fillStyle='#14233a';x.font='800 34px '+FONT;x.fillText(k,28,mid+12);
+   if(k===f.trans){axisLine(x,L-10,W-30,mid);sinePath(x,L,w,mid,40,4);x.strokeStyle='#1e6fd9';x.lineWidth=3.5;x.stroke()}
+   else longPanel(x,L,w,y0+26,y0+H/2-26,4);
+  });
+  x.strokeStyle='#cfd8e6';x.lineWidth=1;x.beginPath();x.moveTo(20,H/2);x.lineTo(W-20,H/2);x.stroke();
+ }else if(f.t==='nodes'){
+  const L=70,w=W-2*L-20,lam=w/2,mid=H/2-10,A=80;
+  x.strokeStyle='#14233a';x.lineWidth=2;x.beginPath();x.moveTo(L-30,mid-A-25);x.lineTo(L-30,mid+A+25);x.stroke();x.beginPath();x.moveTo(L-30,mid);x.lineTo(W-20,mid);x.stroke();
+  sinePath(x,L,w,mid,A,2);x.strokeStyle='#1e6fd9';x.lineWidth=4;x.stroke();
+  for(let i=0;i<=4;i++){const px=L+i*lam/2;x.fillStyle='#14233a';x.beginPath();x.arc(px,mid,5,0,6.3);x.fill();x.font='700 20px '+FONT;x.textAlign='center';x.fillText(String(i),px,mid+(i%2?-12:30)+(i%2?-0:0));}
+  [['A',.25,-1],['B',.75,1],['C',1.25,-1],['D',1.75,1]].forEach(([k,q,s])=>{const px=L+q*lam,py=mid-s*A;x.fillStyle=s<0?'#ffcf5c':'#9fd0ff';x.beginPath();x.arc(px,py,16,0,6.3);x.fill();x.fillStyle='#14233a';x.font='800 20px '+FONT;x.textAlign='center';x.fillText(k,px,py+7)});
+  x.textAlign='left';x.fillStyle='#52627a';x.font='14px '+FONT;x.fillText('Nodes 0-4 sit on the rest line',L,H-12);
+ }
+}
+const figH={wavepts:300,pair:340,long:290,twotypes:340,nodes:300};
+
+/* ====== SIMULATOR ====== */
+let sim=null,drag=null;
+function simHTML(p){return '<canvas id="simCv" class="fig" width="900" height="320" aria-label="Wave simulator"></canvas>'+
+ '<div class="simctl"><button id="simPlay" type="button">⏸ Pause wave</button><label><input type="checkbox" id="simMark" checked> Mark crests ▲ and troughs ▼</label>'+
+ '<label>Ruler start <input type="range" id="rs" min="0" max="'+p.L+'" step="0.05" value="0"></label>'+
+ '<label>Ruler end <input type="range" id="re" min="0" max="'+p.L+'" step="0.05" value="'+p.L+'"></label>'+
+ '<output id="rd">Ruler: '+p.L.toFixed(2)+' m</output></div>'+
+ '<p class="note">Drag the orange ruler handles with mouse, pen or finger, or use the sliders and arrow keys. The wave train is '+p.L+' m long.</p>'}
+function initSim(p){
+ sim={n:p.n,L:p.L,phase:0,play:true,mark:true,r1:0,r2:p.L};drag=null;
+ const cv=$('#simCv');
+ const toM=e=>{const r=cv.getBoundingClientRect(),px=(e.clientX-r.left)*(cv.width/r.width);return(px-50)/(cv.width-100)*sim.L};
+ const move=e=>{let m=Math.round(toM(e)/.05)*.05;m=Math.max(0,Math.min(sim.L,m));sim[drag]=m;syncRuler()};
+ cv.addEventListener('pointerdown',e=>{const m=toM(e);drag=Math.abs(m-sim.r1)<=Math.abs(m-sim.r2)?'r1':'r2';cv.setPointerCapture(e.pointerId);move(e)});
+ cv.addEventListener('pointermove',e=>{if(drag)move(e)});
+ ['pointerup','pointercancel'].forEach(ev=>cv.addEventListener(ev,()=>{drag=null}));
+ $('#simPlay').onclick=()=>{sim.play=!sim.play;$('#simPlay').textContent=sim.play?'⏸ Pause wave':'▶ Play wave'};
+ $('#simMark').onchange=e=>{sim.mark=e.target.checked};
+ $('#rs').oninput=e=>{sim.r1=+e.target.value;syncRuler(true)};
+ $('#re').oninput=e=>{sim.r2=+e.target.value;syncRuler(true)};
+ requestAnimationFrame(simLoop);
+}
+function syncRuler(fromSlider){if(!fromSlider){$('#rs').value=sim.r1;$('#re').value=sim.r2}$('#rd').textContent='Ruler: '+Math.abs(sim.r2-sim.r1).toFixed(2)+' m'}
+function simLoop(){
+ const c=$('#simCv');if(!c||!sim)return;
+ if(sim.play)sim.phase+=.025;
+ const x=c.getContext('2d'),W=c.width,H=c.height,mx=50,pw=W-100,mid=125,A=72,L=sim.L,lam=L/sim.n,px=m=>mx+m/L*pw;
+ x.fillStyle='#fbfdff';x.fillRect(0,0,W,H);
+ const step=L>12?2:1;x.font='14px '+FONT;x.textAlign='center';
+ for(let m=0;m<=L+1e-9;m+=step){x.strokeStyle='#e3e9f2';x.lineWidth=1;x.beginPath();x.moveTo(px(m),20);x.lineTo(px(m),mid+A+25);x.stroke();x.fillStyle='#52627a';x.fillText(String(m),px(m),mid+A+42)}
+ x.fillText('meters (m)',W/2,mid+A+62);
+ x.strokeStyle='#8a99b0';x.lineWidth=1.5;x.setLineDash([7,6]);x.beginPath();x.moveTo(mx,mid);x.lineTo(mx+pw,mid);x.stroke();x.setLineDash([]);
+ x.beginPath();for(let i=0;i<=500;i++){const m=i/500*L,y=mid-A*Math.sin(2*Math.PI*m/lam-sim.phase);i?x.lineTo(px(m),y):x.moveTo(px(m),y)}x.strokeStyle='#1e6fd9';x.lineWidth=4;x.stroke();
+ if(sim.mark){for(let k=-2;k<=sim.n+2;k++){const cm=lam*(sim.phase/(2*Math.PI)+.25+k),tm=cm-lam/2;
+  if(cm>=0&&cm<L-1e-6){x.fillStyle='#e53935';x.beginPath();x.moveTo(px(cm),mid-A-8);x.lineTo(px(cm)-9,mid-A-24);x.lineTo(px(cm)+9,mid-A-24);x.fill()}
+  if(tm>=0&&tm<L-1e-6){x.fillStyle='#1e88e5';x.beginPath();x.moveTo(px(tm),mid+A+8);x.lineTo(px(tm)-9,mid+A+24);x.lineTo(px(tm)+9,mid+A+24);x.fill()}}}
+ const ry=H-24,a=px(Math.min(sim.r1,sim.r2)),b=px(Math.max(sim.r1,sim.r2));
+ x.strokeStyle='#ff8f00';x.lineWidth=6;x.beginPath();x.moveTo(a,ry);x.lineTo(b,ry);x.stroke();
+ [sim.r1,sim.r2].forEach(m=>{x.fillStyle='#ff8f00';x.beginPath();x.arc(px(m),ry,13,0,6.3);x.fill();x.strokeStyle='#fff';x.lineWidth=3;x.stroke();x.strokeStyle='rgba(255,143,0,.45)';x.lineWidth=2;x.setLineDash([4,4]);x.beginPath();x.moveTo(px(m),ry-14);x.lineTo(px(m),mid);x.stroke();x.setLineDash([])});
+ x.fillStyle='#14233a';x.font='700 16px '+FONT;x.fillText(Math.abs(sim.r2-sim.r1).toFixed(2)+' m',(a+b)/2,ry-18);x.textAlign='left';
+ requestAnimationFrame(simLoop);
+}
+
+/* ====== QUIZ FLOW ====== */
+function startPart(p){cur={part:p,qs:GEN[p](),i:0,score:0,answered:false,sel:null};showScreen('sQuiz');renderQ()}
+function renderQ(){
+ const q=cur.qs[cur.i];cur.answered=false;cur.sel=null;sim=null;
+ let h='<div class="qhead"><span class="chip alt">Part '+(cur.part+1)+' · '+PART_NAMES[cur.part]+'</span><span class="chip">Question '+(cur.i+1)+' / 5</span><span class="chip">Score '+cur.score+'</span></div>';
+ h+='<h2 class="qtext" id="qtext">'+q.text+'</h2>';
+ if(q.fig)h+='<canvas id="fig" class="fig" width="900" height="'+figH[q.fig.t]+'" role="img" aria-label="Wave figure"></canvas>';
+ if(q.sim)h+=simHTML(q.sim);
+ if(q.kind==='mc')h+='<div class="opts" role="group" aria-label="Choices">'+q.opts.map((o,i)=>'<button class="opt" type="button" data-i="'+i+'"><b>'+'ABCD'[i]+'</b><span>'+o+'</span></button>').join('')+'</div>';
+ else h+='<label class="numlab">Your answer <input id="ans" type="number" step="any" inputmode="decimal" autocomplete="off" placeholder="0.00"> '+(q.unit||'')+'</label><p class="note">Round off to two decimal places if needed.</p>';
+ h+='<div class="actions"><button id="btnSubmit" class="primary" type="button">Submit answer ⏎</button><button id="btnNext" class="primary" type="button" hidden>Next ▶</button><button id="btnRead" type="button">🔊 Read aloud</button></div><div id="fb" class="fb" aria-live="polite"></div>';
+ $('#sQuiz').innerHTML=h;
+ if(q.fig)drawFig($('#fig'),q.fig);
+ if(q.sim)initSim(q.sim);
+ $('#sQuiz').querySelectorAll('.opt').forEach(b=>b.onclick=()=>choose(+b.dataset.i));
+ $('#btnSubmit').onclick=submit;$('#btnNext').onclick=next;
+ $('#btnRead').onclick=()=>speak(q.text+(q.kind==='mc'?'. '+q.opts.map((o,i)=>'Choice '+'ABCD'[i]+': '+o).join('. '):''));
+ updateProgress();
+ if(q.kind==='num'&&!q.sim)$('#ans').focus({preventScroll:true});
+}
+function choose(i){if(cur.answered)return;cur.sel=i;$('#sQuiz').querySelectorAll('.opt').forEach((b,k)=>b.classList.toggle('sel',k===i))}
+function submit(){
+ if(cur.answered)return;const q=cur.qs[cur.i];let ok=false;
+ if(q.kind==='mc'){if(cur.sel===null){toast('Pick an answer first.');return}ok=cur.sel===q.ans}
+ else{const v=parseFloat($('#ans').value);if(isNaN(v)){toast('Type a number first.');return}ok=Math.abs(v-q.ans)<=.0101}
+ cur.answered=true;if(ok)cur.score++;
+ if(q.kind==='mc')$('#sQuiz').querySelectorAll('.opt').forEach((b,k)=>{b.disabled=true;if(k===q.ans)b.classList.add('good');else if(k===cur.sel)b.classList.add('bad')});
+ else $('#ans').disabled=true;
+ const fb=$('#fb');fb.classList.add('show');
+ const right=q.kind==='mc'?q.opts[q.ans]:fmt(q.ans)+' '+(q.unit||'');
+ fb.innerHTML=(ok?'✅ <b>Correct!</b> ':'❌ <b>Not quite.</b> The answer is <b>'+right+'</b>. ')+q.explain;
+ ok?sfx.ok():sfx.bad();
+ $('#btnSubmit').hidden=true;const nb=$('#btnNext');nb.hidden=false;nb.textContent=cur.i===4?'Finish part ✔':'Next ▶';nb.focus();
+ if(cur.sim&&sim)sim.play=sim.play;updateProgress();
+}
+function next(){if(!cur.answered)return;if(cur.i<4){cur.i++;renderQ()}else finishPart()}
+document.addEventListener('keydown',e=>{
+ if($('#sQuiz').hidden||!cur)return;const q=cur.qs[cur.i],tag=e.target.tagName;
+ if(e.key==='Enter'){if(tag==='BUTTON')return;e.preventDefault();cur.answered?next():submit();return}
+ if(q.kind==='mc'&&!cur.answered&&tag!=='INPUT'){const k=e.key.toLowerCase(),i='abcd'.indexOf(k)>=0?'abcd'.indexOf(k):('1234'.indexOf(k));if(i>=0&&i<q.opts.length)choose(i)}
+});
+
+/* ====== BADGES ====== */
+function drawBadge(x,cx,cy,r,label,name,master,col){
+ x.save();
+ x.fillStyle=master?'#d32f2f':'#37474f';
+ [[-1],[1]].forEach(([s])=>{x.beginPath();x.moveTo(cx+s*r*.25,cy+r*.6);x.lineTo(cx+s*r*.75,cy+r*.6);x.lineTo(cx+s*r*.9,cy+r*1.45);x.lineTo(cx+s*r*.5,cy+r*1.25);x.lineTo(cx+s*r*.15,cy+r*1.45);x.closePath();x.fill()});
+ const g=x.createRadialGradient(cx-r*.3,cy-r*.3,r*.1,cx,cy,r);
+ if(master){g.addColorStop(0,'#fff2a8');g.addColorStop(.6,'#ffc107');g.addColorStop(1,'#b8860b')}else{g.addColorStop(0,'#ffffff');g.addColorStop(.25,col);g.addColorStop(1,col)}
+ x.fillStyle=g;x.beginPath();x.arc(cx,cy,r,0,6.3);x.fill();
+ x.lineWidth=r*.07;x.strokeStyle='#fff';x.beginPath();x.arc(cx,cy,r*.86,0,6.3);x.stroke();
+ x.lineWidth=r*.03;x.strokeStyle=master?'#8a5a00':'rgba(0,0,0,.35)';x.beginPath();x.arc(cx,cy,r,0,6.3);x.stroke();
+ x.fillStyle=master?'#fff':'#fff';x.beginPath();
+ const R=r*.42,sy=cy+r*.05;for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr_=i%2?R*.45:R;x[i?'lineTo':'moveTo'](cx+Math.cos(a)*rr_,sy+Math.sin(a)*rr_)}x.closePath();x.fill();
+ x.fillStyle='#fff';x.textAlign='center';fit(x,label,r*1.4,r*.22,'800');x.fillText(label,cx,cy-r*.5);
+ const bw=r*2.05,bh=r*.46,by=cy+r*.72;
+ rr(x,cx-bw/2,by,bw,bh,bh*.3);x.fillStyle='#14233a';x.fill();x.lineWidth=r*.03;x.strokeStyle=master?'#ffd54f':'#fff';x.stroke();
+ x.fillStyle='#fff';fit(x,name,bw-r*.3,bh*.6,'700');x.textBaseline='middle';x.fillText(name,cx,by+bh/2+1);
+ x.restore();
+}
+function finishPart(){
+ S.parts[cur.part]={done:true,score:cur.score};saveLocal();updateProgress();
+ const p=cur.part,all=S.parts.every(q=>q.done);
+ cur.cancel=true;sim=null;
+ $('#sDone').innerHTML='<h2>Part '+(p+1)+' complete! 🎉</h2><p class="muted">'+PART_NAMES[p]+'</p><div class="bigscore">'+S.parts[p].score+' / 5</div><p id="dmsg"></p><canvas id="badgeC" width="280" height="290" aria-label="Badge"></canvas><p class="muted">Badge earned! Total so far: <b>'+total()+' / 20</b></p><div class="actions" style="justify-content:center"><button id="btnSave" class="big">💾 Save progress</button><button id="btnGo" class="primary big"></button></div><p class="note">Saving downloads a file you can load later on this device. It is only available after a completed part.</p>';
+ $('#dmsg').textContent=S.parts[p].score===5?'Perfect score!':(S.parts[p].score>=3?'Nice work, '+S.name+'!':'Keep practicing, '+S.name+'!');
+ const bc=$('#badgeC'),x=bc.getContext('2d');drawBadge(x,140,115,100,'PART '+(p+1),S.name,false,BADGE_COL[p]);
+ $('#btnSave').onclick=saveFile;
+ const go=$('#btnGo');go.textContent=all?'See my Summary ▶':'Continue to Part '+(p+2)+' ▶';
+ go.onclick=()=>all?showSummary():startPart(p+1);
+ showScreen('sDone');S.parts[p].score===5?sfx.win():sfx.ok();
+}
+
+/* ====== ATTEMPT DATABASE ====== */
+const LOG='wavesActivityLog';
+const getLog=()=>{try{return JSON.parse(localStorage.getItem(LOG)||'[]')}catch(e){return[]}};
+function logAttempt(){
+ const lg=getLog();lg.push({name:S.name,grade:S.grade,section:S.section,score:total(),date:new Date().toISOString()});
+ try{localStorage.setItem(LOG,JSON.stringify(lg))}catch(e){}
+ S.logged=true;S.attempt=lg.length;saveLocal();
+}
+
+/* ====== SUMMARY ====== */
+function showSummary(){
+ if(!S.logged)logAttempt();
+ showScreen('sSummary');
+ const cv=$('#sumCv');
+ if(S.selfie){const im=new Image();im.onload=()=>drawSummary(cv,im);im.src=S.selfie}else drawSummary(cv,null);
+ total()>=PASS?sfx.win():sfx.ok();
+}
+function drawSummary(cv,img){
+ const W=1000,H=1500;cv.width=W;cv.height=H;const x=cv.getContext('2d'),T=THEMES[S.theme];
+ const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,T.bg[0]);g.addColorStop(1,T.bg[1]);x.fillStyle=g;x.fillRect(0,0,W,H);
+ x.globalAlpha=.22;x.font='150px serif';x.textAlign='left';x.fillText(T.deco,60,190);x.fillText(T.deco,790,H-30);x.globalAlpha=1;
+ rr(x,40,60,W-80,H-100,36);x.fillStyle='rgba(255,255,255,.95)';x.fill();
+ const ink='#17263a',mut='#5a6b82',acc=ACCENT[S.theme],sc=total(),pass=sc>=PASS,master=sc===20;
+ x.textAlign='center';x.fillStyle=ink;x.font='800 34px '+FONT;x.fillText('LIFE ACADEMY INTERNATIONAL',W/2,125);
+ x.font='600 26px '+FONT;x.fillStyle=mut;x.fillText('CS11.1 Physical Science · Waves Activity Summary',W/2,165);
+ x.font='500 21px '+FONT;x.fillText(new Date().toLocaleDateString(undefined,{weekday:'long',year:'numeric',month:'long',day:'numeric'}),W/2,200);
+ /* selfie */
+ const sx=230,sy=420,sr=140;
+ x.save();x.beginPath();x.arc(sx,sy,sr,0,6.3);x.clip();
+ if(img)x.drawImage(img,sx-sr,sy-sr,sr*2,sr*2);else{x.fillStyle='#e8eef7';x.fillRect(sx-sr,sy-sr,sr*2,sr*2);x.fillStyle=acc;x.font='800 120px '+FONT;x.fillText((S.name||'?').trim().charAt(0).toUpperCase(),sx,sy+42)}
+ x.restore();x.lineWidth=9;x.strokeStyle=master?'#ffc107':acc;x.beginPath();x.arc(sx,sy,sr,0,6.3);x.stroke();
+ if(master)drawBadge(x,sx+105,sy+92,58,'MASTER','Perfect',true);
+ /* info */
+ x.textAlign='left';x.fillStyle=ink;fit(x,S.name||'Student',520,48,'800');x.fillText(S.name||'Student',420,345);
+ x.font='600 30px '+FONT;x.fillStyle=mut;x.fillText('Grade '+S.grade+' · '+S.section,420,392);
+ rr(x,420,420,360,74,37);x.fillStyle=pass?'#2e9e5b':'#d64545';x.fill();x.fillStyle='#fff';x.font='800 36px '+FONT;x.textAlign='center';x.fillText(pass?'PASSED':'NOT PASSED',600,469);
+ x.textAlign='left';x.fillStyle=ink;x.font='800 44px '+FONT;x.fillText('Total: '+sc+' / 20',420,555);
+ x.font='500 22px '+FONT;x.fillStyle=mut;x.fillText('Passing score: '+PASS+' / 20'+(master?'  ·  MASTER badge earned!':''),420,590);
+ /* parts */
+ x.fillStyle=ink;x.font='800 30px '+FONT;x.fillText('Score per part',90,665);
+ S.parts.forEach((p,i)=>{const y=715+i*70;
+  x.fillStyle=ink;x.font='600 26px '+FONT;x.fillText('Part '+(i+1)+': '+PART_NAMES[i],90,y);
+  rr(x,610,y-26,220,30,15);x.fillStyle='#e3e9f2';x.fill();
+  if(p.score>0){rr(x,610,y-26,Math.max(30,220*p.score/5),30,15);x.fillStyle=BADGE_COL[i];x.fill()}
+  x.fillStyle=ink;x.font='800 28px '+FONT;x.textAlign='right';x.fillText(p.score+' / 5',905,y);x.textAlign='left';
+ });
+ /* badges */
+ x.fillStyle=ink;x.font='800 30px '+FONT;x.fillText('Badges earned',90,1030);
+ S.parts.forEach((p,i)=>{const bx_=135+i*243;
+  if(p.done)drawBadge(x,bx_+75,1135,70,'PART '+(i+1),S.name||'Student',false,BADGE_COL[i]);
+ });
+ /* attempts */
+ const lg=getLog(),mine=lg.filter(l=>l.name===S.name).length;
+ x.fillStyle=ink;x.font='800 28px '+FONT;x.fillText('Activity records on this device',90,1300);
+ x.font='500 22px '+FONT;x.fillStyle=mut;
+ x.fillText('Times the activity was completed: '+lg.length+'  ·  by '+(S.name||'this student')+': '+mine+'  ·  this attempt: #'+(S.attempt||lg.length),90,1337);
+ lg.slice(-3).reverse().forEach((l,i)=>{x.fillText(new Date(l.date).toLocaleDateString()+'  ·  '+l.name+'  ·  Grade '+l.grade+' '+l.section+'  ·  '+l.score+'/20',90,1375+i*32)});
+ x.textAlign='center';x.font='500 18px '+FONT;x.fillStyle=mut;x.fillText('Waves Activity · Worksheet 4.8 & 4.8.1',W/2,1470);
+}
+$('#btnDl').onclick=()=>{
+ $('#sumCv').toBlob(b=>{if(!b){toast('Could not create the image. Try again.');return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='Waves_Summary_'+safe(S.name)+'.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);toast('Summary downloaded as PNG.')
+ },'image/png');
+};
+$('#btnSave2').onclick=saveFile;
+$('#btnNew').onclick=()=>{
+ if(!confirm('Start a new attempt? Your finished summary stays saved if you downloaded it.'))return;
+ const keep={name:S.name,grade:S.grade,section:S.section,selfie:S.selfie};
+ S=Object.assign(fresh(),keep);try{localStorage.removeItem(LS)}catch(e){}
+ $('#btnContinue').hidden=true;showScreen('sStart');
+};
+
+/* ====== START ====== */
+$('#btnStart').onclick=()=>{
+ const n=$('#inName').value.trim();if(!n){toast('Please type your name first.');$('#inName').focus();return}
+ stopCam();const selfie=S.selfie;
+ S=Object.assign(fresh(),{name:n,grade:$('#inGrade').value,section:$('#inSection').value,selfie});
+ speak('Let us begin, '+n);startPart(0);
+};
+$('#inName').addEventListener('keydown',e=>{if(e.key==='Enter')$('#btnStart').click()});
+window.addEventListener('beforeunload',stopCam);
+$('#backLink').href=LANDING_URL;
+window.addEventListener('resize',resize);
+applyTheme(theme);resize();loop();
+})();
+</script>
+</body>
+</html>
